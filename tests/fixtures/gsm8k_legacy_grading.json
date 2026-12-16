@@ -1,0 +1,61 @@
+{
+  "source": "opd/opd-extended/train_opd.py",
+  "source_sha256": "928c0115462ef762c8051d5d4a80746af7abb04d0e9f2c5f708334783bb9a0c1",
+  "examples": [
+    {
+      "text": "Calculation: 3 + 4 = 7. #### 7",
+      "strict": "7",
+      "flexible": "7"
+    },
+    {
+      "text": "Final: \\boxed{7}",
+      "strict": "7",
+      "flexible": "7"
+    },
+    {
+      "text": "#### <7>",
+      "strict": null,
+      "flexible": "7"
+    },
+    {
+      "text": "Final answer: 7",
+      "strict": null,
+      "flexible": "7"
+    },
+    {
+      "text": "The answer is 7.",
+      "strict": null,
+      "flexible": "7"
+    },
+    {
+      "text": "Numbers: 5 and 7",
+      "strict": null,
+      "flexible": null
+    },
+    {
+      "text": "#### $1,000.00",
+      "strict": "1E+3",
+      "flexible": "1E+3"
+    },
+    {
+      "text": "#### -0.25",
+      "strict": "-0.25",
+      "flexible": "-0.25"
+    },
+    {
+      "text": "#### 2 then #### 7",
+      "strict": "7",
+      "flexible": "7"
+    },
+    {
+      "text": "#### 7/8",
+      "strict": null,
+      "flexible": null
+    },
+    {
+      "text": "#### 7e3",
+      "strict": null,
+      "flexible": null
+    }
+  ]
+}

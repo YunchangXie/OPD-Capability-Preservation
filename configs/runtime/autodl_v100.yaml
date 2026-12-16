@@ -1,0 +1,75 @@
+# Candidate profile: two V100 32GB GPUs. Requires the tensor-only GPU preflight.
+# No change to the math/replay dataset, effective batches, or response budgets.
+opd:
+  launcher: local
+  resources:
+    device_profile: v100_32gb
+    gpu_layout: separate
+    min_gpu_memory_gib: 31
+trainer:
+  nnodes: 1
+  n_gpus_per_node: 1
+  total_epochs: 1
+ray_kwargs:
+  ray_init:
+    num_cpus: 12
+    runtime_env:
+      env_vars:
+        VLLM_ATTENTION_BACKEND: TRITON_ATTN
+        VLLM_USE_FLASHINFER_SAMPLER: '0'
+data:
+  train_batch_size: 8
+  max_prompt_length: 1024
+  max_response_length: 2048
+  dataloader_num_workers: 0
+actor_rollout_ref:
+  actor:
+    strategy: fsdp
+    ppo_mini_batch_size: ${data.train_batch_size}
+    ppo_micro_batch_size_per_gpu: 1
+    use_dynamic_bsz: false
+    use_torch_compile: false
+    optim:
+      lr: 1.0e-6
+      # Same AdamW update; avoid foreach's additional parameter-sized temporaries.
+      override_optimizer_config:
+        foreach: false
+    fsdp_config:
+      model_dtype: fp32
+      dtype: float16
+      mixed_precision:
+        param_dtype: float16
+        reduce_dtype: float32
+        buffer_dtype: float32
+      use_torch_compile: false
+      param_offload: true
+      optimizer_offload: true
+  rollout:
+    name: vllm
+    mode: async
+    dtype: float16
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.35
+    enforce_eager: true
+    max_num_seqs: 2
+    max_num_batched_tokens: 4096
+    log_prob_micro_batch_size_per_gpu: 1
+    max_model_len: ${opd_sum:${data.max_prompt_length},${data.max_response_length},1}
+    agent:
+      num_workers: 1
+distillation:
+  nnodes: 1
+  n_gpus_per_node: 1
+  teacher_models:
+    teacher_model:
+      inference:
+        name: vllm
+        dtype: float16
+        tensor_model_parallel_size: 1
+        gpu_memory_utilization: 0.8
+        enforce_eager: true
+        max_num_seqs: 2
+        max_num_batched_tokens: 4096
+        max_model_len: ${actor_rollout_ref.rollout.max_model_len}
+reward:
+  num_workers: 1

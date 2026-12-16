@@ -1,0 +1,48 @@
+diff --git a/verl/trainer/distillation/losses.py b/verl/trainer/distillation/losses.py
+index 07df085..ef3c711 100644
+--- a/verl/trainer/distillation/losses.py
++++ b/verl/trainer/distillation/losses.py
+@@ -54,7 +54,7 @@ class DistillationLossSettings(BaseConfig):
+         use_estimator (bool): Whether the loss function uses single-sample KL estimators.
+     """
+ 
+-    names: str | list[str] = field(default_factory=list)
++    names: Any = field(default_factory=list)
+     use_topk: bool = False
+     use_estimator: bool = False
+ 
+@@ -254,6 +254,12 @@ def distillation_loss(
+         # clamping min is for k1 loss which can be negative
+         distillation_losses = distillation_losses.clamp(min=-loss_config.loss_max_clamp, max=loss_config.loss_max_clamp)
+ 
++    # global batch info for loss aggregation
++    config.global_batch_info["dp_size"] = data["dp_size"]
++    config.global_batch_info["batch_num_tokens"] = data["batch_num_tokens"]
++    config.global_batch_info["global_batch_size"] = data["global_batch_size"]
++    config.global_batch_info["loss_scale_factor"] = config.loss_scale_factor
++
+     if loss_config.use_policy_gradient:
+         # Use negative distillation loss as reward, as done by https://thinkingmachines.ai/blog/on-policy-distillation/.
+         policy_loss_fn = get_policy_loss_fn(loss_config.policy_loss_mode)
+diff --git a/verl/workers/config/distillation.py b/verl/workers/config/distillation.py
+index cc075d4..04656df 100644
+--- a/verl/workers/config/distillation.py
++++ b/verl/workers/config/distillation.py
+@@ -15,7 +15,7 @@
+ import logging
+ import os
+ from dataclasses import dataclass, field
+-from typing import Optional
++from typing import Any, Optional
+ 
+ from verl.base_config import BaseConfig
+ from verl.utils.config import omega_conf_to_dataclass
+@@ -83,7 +83,7 @@ class DistillationLossConfig(BaseConfig):
+ 
+     # Store distillation loss settings for computing the specified loss_mode
+     # Not set by user, populated at runtime
+-    loss_settings: Optional[dict] = None
++    loss_settings: Any = None
+ 
+     def __post_init__(self):
+         self._mutable_fields.add("loss_settings")

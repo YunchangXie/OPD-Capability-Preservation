@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "models": {
+    "student": {
+      "repo_id": "Qwen/Qwen3-1.7B",
+      "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "directory": "Qwen3-1.7B"
+    },
+    "teacher": {
+      "repo_id": "Qwen/Qwen3-8B",
+      "revision": "b968826d9c46dd6066d109eabc6255188de91218",
+      "directory": "Qwen3-8B"
+    }
+  },
+  "math": {
+    "repo_id": "xieyunchang/OT3-math-opd-subset-v1-public",
+    "revision": "b2c6e8f1f6c7e4388cec1d782ac0658dddce8894",
+    "train_sha256": "960831e8931c436fe51a77e3220add4e572ae17749d4de7f1399e3a2653f1f88",
+    "val_sha256": [
+      "9d8697512116462c3a66dc8f9058a2cd3293bccce6bf4f50d8f99582203e24a5",
+      "6bdfec4902f99bb47645d083d6fedcd1f1b3497ad2a93a9377f335e1d4be98b8"
+    ]
+  }
+}

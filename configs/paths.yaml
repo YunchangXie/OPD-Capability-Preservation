@@ -1,0 +1,9 @@
+paths:
+  asset_root: ${oc.env:OPD_ASSET_ROOT,${oc.env:HOME}/.local/share/opd}
+  asset_manifest: ${paths.asset_root}/opd-extended/data/manifest.json
+  student_model: ???
+  teacher_model: ???
+  train_files: ${oc.env:OPD_TRAIN_FILE,???}
+  val_files: ${oc.env:OPD_VAL_FILE,???}
+  output_root: ${oc.env:OPD_OUTPUT_ROOT,${paths.asset_root}/outputs/opd_verl}
+  run_name: ${oc.env:OPD_RUN_NAME,base}

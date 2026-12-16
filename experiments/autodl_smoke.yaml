@@ -1,0 +1,20 @@
+# Diagnostic settings only: two updates, full OPD, with a small response budget.
+data:
+  train_batch_size: 2
+  max_prompt_length: 1024
+  max_response_length: 16
+  shuffle: false
+actor_rollout_ref:
+  actor:
+    checkpoint:
+      # Export the final student for a CPU weight-change check, without optimizer duplication.
+      # This diagnostic export is NOT a resumable training checkpoint.
+      save_contents: [hf_model]
+      load_contents: [model, optimizer, extra]
+trainer:
+  total_epochs: 1
+  total_training_steps: 2
+  save_freq: 2
+  max_actor_ckpt_to_keep: 1
+  logger: [console, file]
+  rollout_data_dir: ${trainer.default_local_dir}/rollouts

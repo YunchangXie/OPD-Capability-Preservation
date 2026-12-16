@@ -1,0 +1,61 @@
+{
+  "step": 1250,
+  "weight_sha256": {
+    "model-00001-of-00002.safetensors": "53a369959397f8be6ec141451a2f3d7f043b7b635b7be01439a30ed577d4f1c4",
+    "model-00002-of-00002.safetensors": "1d29b0e1109a97b952167a1eed1934adfe5ae782dc0acb77134a0a1df8d1ebb9"
+  },
+  "benchmarks": {
+    "ifeval": {
+      "summary": {
+        "completed": 541,
+        "total": 541,
+        "accuracy": 0.6728280961182994,
+        "strict_prompt_accuracy": 0.6728280961182994,
+        "strict_instruction_accuracy": 0.7601918465227818,
+        "loose_prompt_accuracy": 0.7060998151571165,
+        "loose_instruction_accuracy": 0.7877697841726619,
+        "mean_response_tokens": 386.264325323475,
+        "truncation_rate": 0.059149722735674676
+      },
+      "summary_sha256": "56dd29b7d4307c03d749800fb57d38b737ae0a18aeb3eedf9736cd4939b84c20",
+      "batch_size": 4,
+      "dataset_sha256": "021e2f935bd4e36356a0f623b85fb8f4488eb682c2608689d23c951cdb89a59c"
+    },
+    "mmlu": {
+      "summary": {
+        "completed": 2000,
+        "total": 2000,
+        "accuracy": 0.602
+      },
+      "summary_sha256": "4a0a04a271610c20626b14c2437cef9b6f4cf2c42db952bf8820f59c74362ea4",
+      "batch_size": 8,
+      "dataset_sha256": "5f4a6d7412209cf30dc18f71c172eb5c0d3fe2f1999bcfe5d6c99f1690909a0a"
+    },
+    "gsm8k": {
+      "summary": {
+        "completed": 1319,
+        "total": 1319,
+        "accuracy": 0.759666413949962,
+        "mean_response_tokens": 134.15996967399545,
+        "truncation_rate": 0.003032600454890068,
+        "extraction_failure_rate": 0.00530705079605762
+      },
+      "summary_sha256": "d643c61bdc4ffed7c694d9edb71bbf58d52470e789c53df27fb16343c5e466fd",
+      "batch_size": 16,
+      "dataset_sha256": "44a9389abfd72acaa28f9d521b351a77261130f1efd87b13e4a55b15a3de8c09"
+    },
+    "math500": {
+      "summary": {
+        "completed": 500,
+        "total": 500,
+        "accuracy": 0.712,
+        "mean_response_tokens": 1027.092,
+        "truncation_rate": 0.06,
+        "extraction_failure_rate": 0.0
+      },
+      "summary_sha256": "3a6ed785be1237ff9a04fdf2022e87f84fca0acc2ed629fb2284e749f3df9701",
+      "batch_size": 8,
+      "dataset_sha256": "b727fcaa431e68597e4236922a26e7ac55c5968d1c0c0a62f576b32b8f6f1d23"
+    }
+  }
+}

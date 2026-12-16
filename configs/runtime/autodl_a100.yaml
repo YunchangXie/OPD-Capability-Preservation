@@ -1,0 +1,53 @@
+# Initial, GPU-unverified profile for two A100 40GB GPUs on a standalone host.
+opd:
+  launcher: local
+trainer:
+  nnodes: 1
+  n_gpus_per_node: 1
+  total_epochs: 1
+  save_freq: 100
+ray_kwargs:
+  ray_init:
+    num_cpus: 12
+data:
+  train_batch_size: 8
+  max_prompt_length: 1024
+  max_response_length: 2048
+  dataloader_num_workers: 0
+actor_rollout_ref:
+  actor:
+    strategy: fsdp
+    ppo_mini_batch_size: ${data.train_batch_size}
+    ppo_micro_batch_size_per_gpu: 1
+    use_dynamic_bsz: false
+    use_torch_compile: false
+    optim:
+      lr: 1.0e-6
+    fsdp_config:
+      use_torch_compile: false
+      param_offload: true
+      optimizer_offload: true
+  rollout:
+    name: vllm
+    mode: async
+    tensor_model_parallel_size: 1
+    gpu_memory_utilization: 0.35
+    enforce_eager: true
+    log_prob_micro_batch_size_per_gpu: 1
+    max_model_len: ${opd_sum:${data.max_prompt_length},${data.max_response_length},1}
+    agent:
+      num_workers: 1
+distillation:
+  nnodes: 1
+  n_gpus_per_node: 1
+  teacher_models:
+    teacher_model:
+      inference:
+        name: vllm
+        tensor_model_parallel_size: 1
+        # Explicitly larger than the old 4B teacher budget; verify KV headroom on the target GPU.
+        gpu_memory_utilization: 0.7
+        enforce_eager: true
+        max_model_len: ${actor_rollout_ref.rollout.max_model_len}
+reward:
+  num_workers: 1

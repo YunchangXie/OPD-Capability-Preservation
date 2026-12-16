@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opd-verl"
+version = "0.1.0"
+description = "Configuration and experiment adapters for native verl OPD"
+requires-python = ">=3.12"
+dependencies = ["hydra-core==1.3.2", "omegaconf==2.3.0"]
+
+[project.optional-dependencies]
+test = ["pytest==8.4.2", "ruff==0.14.0"]
+replay-test = ["torch==2.9.0", "tensordict==0.10.0", "transformers==4.57.3"]
+replay-data = ["pyarrow==21.0.0", "transformers==4.57.3"]
+runtime = ["verl[vllm] @ git+https://github.com/verl-project/verl.git@7aed6b230776f963fa09509c10d9c3a767d1102c"]
+
+[project.scripts]
+opd-train = "opd_verl.launch:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "src"]
+markers = ["runtime: requires the pinned verl GPU environment"]
+
+[tool.ruff]
+line-length = 110
+exclude = [".deps", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

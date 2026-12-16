@@ -1,0 +1,10 @@
+# Overlay with --experiment configs/runtime/smoke.yaml; two short sampled responses, one update.
+data:
+  train_batch_size: 2
+  max_prompt_length: 128
+  max_response_length: 16
+  shuffle: false
+trainer:
+  total_epochs: 1
+  total_training_steps: 1
+  save_freq: 1

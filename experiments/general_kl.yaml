@@ -1,0 +1,31 @@
+# Independent OPD variant: forward KL(original || current) on frozen No Robots prefixes.
+# Reuse the same OPD_REPLAY_* assets as General Replay; no SFT term is added.
+opd:
+  replay:
+    enabled: true
+    loss_type: forward_kl
+    file: ${oc.env:OPD_REPLAY_FILE,null}
+    file_sha256: ${oc.env:OPD_REPLAY_SHA256,null}
+    tokenizer_sha256: ${oc.env:OPD_REPLAY_TOKENIZER_SHA256,null}
+    reference_model: ${oc.env:OPD_REFERENCE_MODEL,${paths.student_model}}
+    kl_chunk_size: 64
+    batch_size: 2
+    # Starting setting, not strength-equivalent to Replay SFT's coefficient.
+    coefficient: 0.1
+paths:
+  run_name: ${oc.env:OPD_RUN_NAME,general-kl-l2048}
+data:
+  train_batch_size: 8
+  max_response_length: 2048
+actor_rollout_ref:
+  actor:
+    checkpoint:
+      save_contents: [model, optimizer, extra, hf_model]
+      load_contents: [model, optimizer, extra]
+trainer:
+  total_epochs: 1
+  total_training_steps: 1250
+  save_freq: 200
+  max_actor_ckpt_to_keep: 1
+  resume_mode: auto
+  logger: [console, file, wandb]

@@ -1,0 +1,18 @@
+{
+  "repository": "https://github.com/verl-project/verl",
+  "tag": "v0.8.0",
+  "commit": "7aed6b230776f963fa09509c10d9c3a767d1102c",
+  "entrypoint": "verl.trainer.main_ppo.run_ppo",
+  "config_name": "ppo_trainer",
+  "patch": "patches/verl-0.8.0-schema-and-normalization.patch",
+  "patch_sha256": "03fb13fcf1e30d7dcfa758a7291b8ac39772f5acc14f048fb16857c1f7f6ce1a",
+  "upstream_fixes": [
+    {
+      "commit": "594c51bc04a14d9084218b488c20d6d9ec7a897e",
+      "pull_request": "https://github.com/verl-project/verl/pull/7225",
+      "patch": "patches/verl-594c51b-distillation-normalization.patch",
+      "patch_sha256": "df64272980bf376f2f57c0bde529538bb572ca2ad05a15dc07cf340ba2e88cd6"
+    }
+  ],
+  "notes": "Native example entrypoint; deprecated upstream in favor of main_ppo_sync (TransferQueue). Includes the existing OmegaConf schema compatibility edits and the exact upstream #7225 normalization fix, backported without a custom loss wrapper."
+}

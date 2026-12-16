@@ -1,0 +1,25 @@
+# Prefix-only sampled-token OPD: short rollout, teacher scoring, and the shared OPD loss.
+# Generate at most L response tokens and apply OPD to the tokens actually generated.
+# Early EOS may produce fewer than L tokens; do not add a supervised EOS at the length cap.
+# L excludes the prompt. Choose one length per run via data.max_response_length.
+# Planned choices: 128, 256, 512, 1024. The default is 256; other positive lengths also work.
+opd:
+  adapter: native
+paths:
+  run_name: ${oc.env:OPD_RUN_NAME,prefix-only-l${data.max_response_length}}
+data:
+  train_batch_size: 8
+  max_response_length: 256
+actor_rollout_ref:
+  actor:
+    checkpoint:
+      # Inference export only; optimizer state is not saved for training resume.
+      save_contents: [hf_model]
+trainer:
+  # First OT3 run: 10,000 prompts / batch 8 = 1,250 updates in one epoch.
+  total_epochs: 1
+  total_training_steps: 1250
+  # Match the update budget: native verl saves at the final step.
+  save_freq: ${trainer.total_training_steps}
+  max_actor_ckpt_to_keep: 1
+  logger: [console, file, wandb]

@@ -1,0 +1,9 @@
+# Small native-format dataset example; set OPD_TRAIN_FILE / OPD_VAL_FILE to existing assets.
+opd:
+  adapter: native
+data:
+  train_batch_size: 8
+trainer:
+  total_epochs: 3
+  # total_training_steps: 10
+  save_freq: 10

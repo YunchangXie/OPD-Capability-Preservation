@@ -1,0 +1,84 @@
+# Merged over the pinned upstream ppo_trainer defaults, then model/runtime/experiment/CLI.
+opd:
+  adapter: native
+  launcher: slurm
+  adapter_modules: []
+  package_dir: ???
+  resources:
+    gpu_layout: separate
+    min_gpu_memory_gib: 0
+    device_profile: native
+  replay:
+    enabled: false
+    loss_type: sft
+    reference_model: null
+    kl_chunk_size: 64
+    file: null
+    file_sha256: null
+    tokenizer_sha256: null
+    coefficient: 0.1
+    batch_size: 2
+    max_length: 3072
+    seed: 42
+  evaluation:
+    enabled: false
+    samples: 256
+    response_length: 2048
+    concurrency: 8
+    file_sha256: 6bdfec4902f99bb47645d083d6fedcd1f1b3497ad2a93a9377f335e1d4be98b8
+paths: {}
+distillation:
+  enabled: true
+  distillation_loss:
+    loss_mode: k1
+    topk: null
+    use_policy_gradient: true
+    policy_loss_mode: vanilla
+    use_task_rewards: false
+    distillation_loss_coef: 1.0
+    loss_max_clamp: null
+    log_prob_min_clamp: null
+    clip_ratio: 0.2
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.2
+algorithm:
+  adv_estimator: grpo
+  use_kl_in_reward: false
+actor_rollout_ref:
+  actor:
+    use_kl_loss: false
+    entropy_coeff: 0.0
+    ppo_epochs: 1
+    loss_agg_mode: token-mean
+  rollout:
+    n: 1
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    do_sample: true
+    multi_turn:
+      enable: false
+reward:
+  custom_reward_function:
+    path: ${opd.package_dir}/rewards.py
+    name: zero_reward
+  reward_model:
+    enable: false
+    rollout:
+      name: ${actor_rollout_ref.rollout.name}
+data:
+  train_files: ["${paths.train_files}"]
+  val_files: ["${paths.val_files}"]
+  truncation: error
+  filter_overlong_prompts: false
+  seed: 42
+  apply_chat_template_kwargs:
+    enable_thinking: false
+trainer:
+  logger: [console]
+  project_name: opd-verl
+  experiment_name: ${paths.run_name}
+  default_local_dir: ${paths.output_root}/${paths.run_name}
+  val_before_train: false
+  test_freq: -1
+  resume_mode: disable

@@ -1,0 +1,29 @@
+# Original frozen GSM8K validation protocol; independent of OPD/Replay and GPU layout.
+opd:
+  evaluation:
+    enabled: true
+    samples: 256
+    response_length: 2048
+    concurrency: 8
+    file_sha256: 6bdfec4902f99bb47645d083d6fedcd1f1b3497ad2a93a9377f335e1d4be98b8
+paths:
+  val_files: ${oc.env:OPD_VAL_FILE,${paths.asset_root}/datasets/GSM8K_validation/validation.jsonl}
+data:
+  val_max_samples: 256
+  val_batch_size: 8
+  validation_shuffle: false
+actor_rollout_ref:
+  rollout:
+    max_model_len: ${opd_sum:${data.max_prompt_length},${opd.evaluation.response_length},1}
+trainer:
+  val_before_train: true
+  # Native verl also validates on the last step, including nonmultiples of 25.
+  test_freq: 25
+  log_val_generations: 5
+  validation_data_dir: ${trainer.default_local_dir}/validation
+  logger: [console, file, wandb]
+ray_kwargs:
+  ray_init:
+    runtime_env:
+      env_vars:
+        WANDB_MODE: ${oc.env:WANDB_MODE,offline}

@@ -1,0 +1,124 @@
+# Shared configuration for preparation, evaluation, and background recovery.
+# Relative project paths use project_root. *_subdir paths use the parent documented below.
+[paths]
+drive_mount = "/content/drive"      # legacy notebook setting; unused by server CLI
+project_root = "./work"
+eval_dir = "."
+script_subdir = ".."
+model_dir = "model"
+raw_data_dir = "data"
+data_dir = "data/opd_eval_v1"
+runtime_root = "./work"
+runtime_model_subdir = "model"      # same as model_dir on the server; no extra weight copy
+dataset_cache_subdir = "cache/datasets"
+nltk_subdir = "nltk_data"
+background_subdir = "background"
+logs_subdir = "logs"                # relative to eval_dir
+results_subdir = "results"
+snapshots_subdir = "background_sources" # relative to logs_dir
+selection_file = "mmlu_selection.json"  # relative to this config file
+
+
+[run]
+model = "Qwen3-1.7B"
+smoke_limit = 10
+run_name = ""  # Defaults to <model>_fp32_<suite>_<phase>.
+log_tail_lines = 20
+prepare_models = ["Qwen3-1.7B"]
+
+[suites]
+math = ["gsm8k", "math500"]
+general = ["ifeval", "mmlu"]
+
+[inference]
+# Preserve the current FP32 protocol; unsupported precision changes are rejected.
+dtype = "float32"
+tf32 = false
+autocast = false
+gpu_id = 0
+seed = 42
+attention = "sdpa"
+enable_thinking = false
+do_sample = false
+num_beams = 1
+temperature = 1.0
+top_p = 1.0
+top_k = 50
+repetition_penalty = 1.0
+
+[inference.max_new_tokens]
+gsm8k = 2048
+math500 = 4096
+ifeval = 2048
+
+[inference.batch_size]
+# Questions per inference call; MMLU expands each question to four candidates.
+# Conservative starting sizes for one A800 with the existing FP32 protocol.
+gsm8k = 8
+math500 = 4
+ifeval = 1
+mmlu = 1
+
+[download]
+max_workers = 2
+resource_timeout_seconds = 60
+model_files = ["config.json", "generation_config.json", "model-*.safetensors", "model.safetensors.index.json", "tokenizer.json", "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json", "vocab.json", "merges.txt", "chat_template.jinja", "README.md"]
+
+[models."vanilla"]
+folder = "vanilla_opd_OT3"
+repo_id = "Rawrou010724/Qwen3-1.7B-OT3-vanilla_opd-20261009T054953Z-78886"
+revision = "8dbfaedf808314ff6272db126f4d90e95b8aafa7"
+
+[models."prefix"]
+folder = "prefix_only_opd_OT3"
+repo_id = "Rawrou010724/Qwen3-1.7B-OT3-prefix_only-20261009T054953Z-78886"
+revision = "af39d2d95265f1f996ac73aacd7a7175f7d1e699"
+
+[models."Qwen3-1.7B"]
+folder = "Qwen3-1.7B"
+repo_id = "Qwen/Qwen3-1.7B"
+revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+
+[models."general_replay"]
+folder = "general_replay_opd_OT3"
+repo_id = "Rawrou010724/Qwen3-1.7B-OT3-GeneralReplay-GSM8K256-step1250-20261017"
+revision = "68700e4221cbee1ee51781cac7665f0676220c76"
+
+[models."general_kl"]
+folder = "general_kl_opd_OT3"
+repo_id = ""
+revision = ""
+
+[datasets.gsm8k]
+repo_id = "openai/gsm8k"
+revision = "740312add88f781978c0658806c59bc2815b9866"
+files = ["main/test-00000-of-00001.parquet"]
+config = "main"
+split = "test"
+count = 1319
+
+[datasets.math500]
+repo_id = "HuggingFaceH4/MATH-500"
+revision = "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be"
+files = ["test.jsonl"]
+split = "test"
+count = 500
+
+[datasets.ifeval]
+repo_id = "google/IFEval"
+revision = "966cd89545d6b6acfd7638bc708b98261ca58e84"
+files = ["ifeval_input_data.jsonl"]
+split = "train"
+count = 541
+
+[datasets.mmlu]
+repo_id = "cais/mmlu"
+revision = "c30699e8356da336a370243923dbaf21066bb9fe"
+files = ["all/test-00000-of-00001.parquet", "all/dev-00000-of-00001.parquet"]
+config = "all"
+split = "test"
+count = 2000
+
+[nltk]
+revision = "550b6625bcef1f2abff2ff770a5a0d272c9c6b2a"
+sha256 = "e57f64187974277726a3417ca6f181ec5403676c717672eef6a748a7b20e0106"

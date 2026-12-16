@@ -1,0 +1,11 @@
+actor_rollout_ref:
+  model:
+    path: ${oc.env:OPD_STUDENT_MODEL,${paths.student_model}}
+    use_remove_padding: false
+    enable_gradient_checkpointing: true
+    override_config:
+      attn_implementation: sdpa
+distillation:
+  teacher_models:
+    teacher_model:
+      model_path: ${oc.env:OPD_TEACHER_MODEL,${paths.teacher_model}}

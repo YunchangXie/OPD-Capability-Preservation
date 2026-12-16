@@ -1,0 +1,9 @@
+paths:
+  asset_root: ${oc.env:OPD_ASSET_ROOT,${oc.env:HOME}/.local/share/opd}
+  asset_manifest: ${paths.asset_root}/assets.json
+  student_model: ${paths.asset_root}/models/Qwen3-1.7B
+  teacher_model: ${paths.asset_root}/models/Qwen3-8B
+  train_files: ${oc.env:OPD_TRAIN_FILE,${paths.asset_root}/datasets/OT3/train.parquet}
+  val_files: ${oc.env:OPD_VAL_FILE,${paths.asset_root}/datasets/OT3/val.parquet}
+  output_root: ${oc.env:OPD_OUTPUT_ROOT,${paths.asset_root}/outputs/opd_verl}
+  run_name: ${oc.env:OPD_RUN_NAME,base}

@@ -1,0 +1,21 @@
+# Vanilla sampled-token OPD with a full response budget.
+# First OT3 run: 10,000 prompts / batch 8 = 1,250 updates in one epoch.
+opd:
+  adapter: native
+paths:
+  run_name: ${oc.env:OPD_RUN_NAME,vanilla-opd-l${data.max_response_length}}
+data:
+  train_batch_size: 8
+  max_response_length: 2048
+actor_rollout_ref:
+  actor:
+    checkpoint:
+      # Inference export only; optimizer state is not saved for training resume.
+      save_contents: [hf_model]
+trainer:
+  total_epochs: 1
+  total_training_steps: 1250
+  # Match the update budget: native verl saves at the final step.
+  save_freq: ${trainer.total_training_steps}
+  max_actor_ckpt_to_keep: 1
+  logger: [console, file, wandb]

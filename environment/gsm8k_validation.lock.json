@@ -1,0 +1,18 @@
+{
+  "dataset": "openai/gsm8k",
+  "dataset_config": "main",
+  "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+  "source_file": "main/train-00000-of-00001.parquet",
+  "source_sha256": "ea82612ea9582142387730c793eb67d3b12849002bc0b7fa6f8efafa7351419d",
+  "source_split": "train",
+  "count": 256,
+  "split_seed": 42,
+  "index_selection": "random.Random(42).shuffle(range(7473))[512:768]",
+  "legacy_validation_sha256": "455185ad36e3ea28bceec2f205491e945d6960a0709e5099f52d9e96f06ccf5d",
+  "file_sha256": "6bdfec4902f99bb47645d083d6fedcd1f1b3497ad2a93a9377f335e1d4be98b8",
+  "instruction": "Solve the math problem. Show a concise calculation. End with #### followed by the numeric answer, for example: #### 42.",
+  "enable_thinking": false,
+  "grading": "same strict/flexible extraction as opd/opd-extended/train_opd.py",
+  "source_url": "https://huggingface.co/datasets/openai/gsm8k",
+  "license": "MIT"
+}

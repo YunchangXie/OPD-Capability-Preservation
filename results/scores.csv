@@ -1,0 +1,6 @@
+model,gsm8k_pct,math500_pct,ifeval_strict_prompt_pct,mmlu_2000_pct,ifeval_delta_pp,mmlu_delta_pp
+Qwen3-1.7B,72.86,72.60,,,0.00,0.00
+vanilla,76.19,73.80,,,-1.85,-0.65
+prefix,76.65,71.80,,,,
+general_replay,78.32,72.60,,,-0.37,-0.30
+general_kl,75.97,71.20,67.28,60.20,,

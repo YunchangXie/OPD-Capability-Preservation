@@ -1,0 +1,35 @@
+diff --git a/verl/trainer/distillation/losses.py b/verl/trainer/distillation/losses.py
+index 07df085..78186a4 100644
+--- a/verl/trainer/distillation/losses.py
++++ b/verl/trainer/distillation/losses.py
+@@ -54,7 +54,7 @@ class DistillationLossSettings(BaseConfig):
+         use_estimator (bool): Whether the loss function uses single-sample KL estimators.
+     """
+ 
+-    names: str | list[str] = field(default_factory=list)
++    names: Any = field(default_factory=list)
+     use_topk: bool = False
+     use_estimator: bool = False
+ 
+diff --git a/verl/workers/config/distillation.py b/verl/workers/config/distillation.py
+index cc075d4..04656df 100644
+--- a/verl/workers/config/distillation.py
++++ b/verl/workers/config/distillation.py
+@@ -15,7 +15,7 @@
+ import logging
+ import os
+ from dataclasses import dataclass, field
+-from typing import Optional
++from typing import Any, Optional
+ 
+ from verl.base_config import BaseConfig
+ from verl.utils.config import omega_conf_to_dataclass
+@@ -83,7 +83,7 @@ class DistillationLossConfig(BaseConfig):
+ 
+     # Store distillation loss settings for computing the specified loss_mode
+     # Not set by user, populated at runtime
+-    loss_settings: Optional[dict] = None
++    loss_settings: Any = None
+ 
+     def __post_init__(self):
+         self._mutable_fields.add("loss_settings")

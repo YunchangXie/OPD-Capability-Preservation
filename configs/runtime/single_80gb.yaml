@@ -1,0 +1,70 @@
+# Initial single-80GB profile; GPU execution must pass a real two-update smoke.
+# Logical actor/teacher world sizes remain one; their Ray pool is shared.
+opd:
+  launcher: local
+  resources:
+    gpu_layout: shared
+    min_gpu_memory_gib: 75
+trainer:
+  nnodes: 1
+  n_gpus_per_node: 1
+ray_kwargs:
+  ray_init:
+    num_cpus: 8
+data:
+  train_batch_size: 8
+  max_prompt_length: 1024
+  max_response_length: 2048
+  dataloader_num_workers: 0
+actor_rollout_ref:
+  actor:
+    strategy: fsdp
+    ppo_mini_batch_size: ${data.train_batch_size}
+    ppo_micro_batch_size_per_gpu: 1
+    use_dynamic_bsz: false
+    use_torch_compile: false
+    optim:
+      lr: 1.0e-6
+    fsdp_config:
+      use_torch_compile: false
+      model_dtype: fp32
+      # Pinned engine default: BF16 compute, FP32 reductions/buffers/master weights.
+      dtype: bfloat16
+      param_offload: true
+      optimizer_offload: true
+  rollout:
+    name: vllm
+    mode: async
+    tensor_model_parallel_size: 1
+    dtype: bfloat16
+    gpu_memory_utilization: 0.25
+    enable_sleep_mode: true
+    free_cache_engine: true
+    enforce_eager: true
+    max_num_seqs: 8
+    max_num_batched_tokens: 4096
+    log_prob_micro_batch_size_per_gpu: 1
+    max_model_len: ${opd_sum:${data.max_prompt_length},${data.max_response_length},1}
+    checkpoint_engine:
+      backend: naive
+    agent:
+      num_workers: 1
+distillation:
+  nnodes: 1
+  n_gpus_per_node: 1
+  teacher_models:
+    teacher_model:
+      num_replicas: 1
+      inference:
+        name: vllm
+        tensor_model_parallel_size: 1
+        dtype: bfloat16
+        gpu_memory_utilization: 0.4
+        enable_sleep_mode: true
+        free_cache_engine: true
+        enforce_eager: true
+        max_num_seqs: 8
+        max_num_batched_tokens: 4096
+        max_model_len: ${actor_rollout_ref.rollout.max_model_len}
+reward:
+  num_workers: 1

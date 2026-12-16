@@ -1,0 +1,54 @@
+From 594c51bc04a14d9084218b488c20d6d9ec7a897e Mon Sep 17 00:00:00 2001
+From: Jacob Helwig <60412857+JacobHelwig@users.noreply.github.com>
+Date: Sun, 2 Aug 2026 20:27:05 -0700
+Subject: [PATCH] [algo] fix: micro-batch normalization for distillation loss
+ (#7225)
+
+### What does this PR do?
+
+Applies fix proposed by @wuxibin89 for issue #7200 found by @yph22
+
+
+
+### Test
+
+<img width="454" height="276" alt="image"
+src="https://github.com/user-attachments/assets/b7954153-39e8-42d7-b7c4-0c11176c46e6"
+/>
+
+- Ran Qwen3-0.6B student w/ Qwen3-1.7B teacher on gsm8k for a fixed
+batch using `RolloutSkip`
+- `fixOff` == prior to this PR, `fixOn` == with this PR
+- Total batch size for all 4 is 8, `mb{k}` == mico-batch size of size
+`k` (`mb1` --> 8 accumulations, `mb8` == 1 accumulations)
+- `Off` with mb=1 shows 8x higher loss, after applying fix, loss is
+correctly normalized and is invariant to the micro-batch size
+
+#### PG branch
+
+With pg enabled (suggested by @ErenAta16)
+
+<img width="485" height="292" alt="image"
+src="https://github.com/user-attachments/assets/276c9d58-7688-4222-a062-73043170c504"
+/>
+---
+ verl/trainer/distillation/losses.py | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/verl/trainer/distillation/losses.py b/verl/trainer/distillation/losses.py
+index 3467e59ebaa..eb1e1bbdc26 100644
+--- a/verl/trainer/distillation/losses.py
++++ b/verl/trainer/distillation/losses.py
+@@ -259,6 +259,12 @@ def distillation_loss(
+         # clamping min is for k1 loss which can be negative
+         distillation_losses = distillation_losses.clamp(min=-loss_config.loss_max_clamp, max=loss_config.loss_max_clamp)
+ 
++    # global batch info for loss aggregation
++    config.global_batch_info["dp_size"] = data["dp_size"]
++    config.global_batch_info["batch_num_tokens"] = data["batch_num_tokens"]
++    config.global_batch_info["global_batch_size"] = data["global_batch_size"]
++    config.global_batch_info["loss_scale_factor"] = config.loss_scale_factor
++
+     if loss_config.use_policy_gradient:
+         # Use negative distillation loss as reward, as done by https://thinkingmachines.ai/blog/on-policy-distillation/.
+         policy_loss_fn = get_policy_loss_fn(loss_config.policy_loss_mode)

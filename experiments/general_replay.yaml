@@ -1,0 +1,25 @@
+# Independent Vanilla OPD variant. Fixed answers must come from the initial student.
+# Batch and coefficient below are explicit starting knobs, not a frozen paper protocol.
+opd:
+  replay:
+    enabled: true
+    file: ${oc.env:OPD_REPLAY_FILE,null}
+    file_sha256: ${oc.env:OPD_REPLAY_SHA256,null}
+    tokenizer_sha256: ${oc.env:OPD_REPLAY_TOKENIZER_SHA256,null}
+    batch_size: 2
+    coefficient: 0.1
+paths:
+  run_name: ${oc.env:OPD_RUN_NAME,general-replay-l2048}
+data:
+  train_batch_size: 8
+  max_response_length: 2048
+actor_rollout_ref:
+  actor:
+    checkpoint:
+      save_contents: [hf_model]
+trainer:
+  total_epochs: 1
+  total_training_steps: 1250
+  save_freq: ${trainer.total_training_steps}
+  max_actor_ckpt_to_keep: 1
+  logger: [console, file, wandb]
